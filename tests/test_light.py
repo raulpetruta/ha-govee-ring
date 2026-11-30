@@ -1,16 +1,24 @@
 """Ring streaming and the Main light proxy."""
 
 from datetime import timedelta
+import json
 
 from homeassistant.components.light import DATA_COMPONENT as LIGHT_COMPONENT
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 import pytest
-from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+    async_mock_service,
+)
 
-from custom_components.govee_ring.const import DOMAIN
+from custom_components.govee_ring import protocol
+from custom_components.govee_ring.const import CONF_MAIN_ENTITY, CONF_MODEL, DOMAIN
 
 from .conftest import HOST
 
@@ -80,3 +88,38 @@ async def test_unload_stops_stream(hass: HomeAssistant, entry, sent) -> None:
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
     assert sent[-1][2]["pt"] == "uwABsQAL"
+
+
+async def test_h60a6_zones(hass: HomeAssistant, sent) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Living Room",
+        unique_id=HOST,
+        data={
+            CONF_HOST: HOST,
+            CONF_NAME: "Living Room",
+            CONF_MAIN_ENTITY: "light.panel",
+            CONF_MODEL: "H60A6",
+        },
+    )
+    await _setup(hass, entry)
+    s = entry.runtime_data
+    assert s.zones == 12
+    assert s.ring == 11
+    device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[0]
+    assert device.model == "H60A6"
+
+    await hass.services.async_call(
+        DOMAIN, "set_segments", {"entity_id": RING, "segments": [10]}, blocking=True
+    )
+    assert s.on[10] is True
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "set_segments", {"entity_id": RING, "segments": [11]}, blocking=True
+        )
+
+    await hass.services.async_call(
+        "light", "turn_on", {"entity_id": RING, "rgb_color": [255, 0, 0]}, blocking=True
+    )
+    expected = protocol.razer_frame([(255, 0, 0)] * 11 + [(0, 0, 0)], gradient=1)
+    assert sent[-1][2] == json.loads(expected)["msg"]["data"]

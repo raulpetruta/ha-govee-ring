@@ -5,6 +5,12 @@ PORT_CMD = 4003
 
 CONF_MAIN_ENTITY = "main_entity"
 
-ZONES = 20  # DreamView zones on the H60A4: 0-18 are the ring, 19 drives the centre panel
-RING_ZONES = ZONES - 1
+CONF_MODEL = "model"
+
+# DreamView zones per model. The last zone drives the centre panel; the rest are the ring.
+#   H60A4: 20 zones, 0-18 ring, 19 panel
+#   H60A6: 12 zones, 0-10 side ring (halo), 11 the whole front face (found by camera test)
+MODEL_ZONES = {"H60A4": 20, "H60A6": 12}
+DEFAULT_MODEL = "H60A4"
+
 SERVICE_SET_SEGMENTS = "set_segments"

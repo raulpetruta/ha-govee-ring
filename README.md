@@ -7,7 +7,7 @@
 <p align="center">
   Control the ring of a Govee H60A4 ceiling light separately from its main panel, locally.
   <br>
-  <sub>Tested only on the H60A4. Support for other models needs pull requests.</sub>
+  <sub>Works on the H60A4 and the H60A6 (Ceiling Light Pro 15", thanks @4Edi). Support for other models needs pull requests.</sub>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Commands go straight to the light over your network. There is no Govee account a
 
 ## Requirements
 
-- A Govee H60A4. It was tested on BLE firmware 1.04.03 and Wi-Fi firmware 1.00.29. If you have another model, try it and open a PR with what you find.
+- A Govee H60A4 or H60A6 (Ceiling Light Pro 15"). The H60A4 was tested on BLE firmware 1.04.03 and Wi-Fi firmware 1.00.29; the H60A6 was added thanks to @4Edi. If you have another model, try it and open a PR with what you find.
 - LAN Control turned on for the light in the Govee Home app (device settings, then LAN Control).
 - A fixed IP address for the light. Set a DHCP reservation in your router.
 - Home Assistant 2026.3 or newer. It was tested on 2026.9 and 2026.10.
@@ -74,6 +74,7 @@ Go to Settings, then Devices & services, then Add integration, and choose Govee 
 
 - IP address or hostname of the light, for example `192.168.1.229`.
 - Name, for example `Living Room`. The entities become `light.living_room_ring` and `light.living_room_main_light`.
+- Model, `H60A4` or `H60A6`. Pick yours so the integration sends the right number of zones.
 - Main light entity, optional. Pick the existing light entity for this lamp, for example `light.h60a4_4`.
 
 Add one entry per lamp. To change the IP address later, open the entry menu and choose Reconfigure. To change or remove the Main light, choose Configure.
@@ -92,7 +93,7 @@ data:
   brightness_pct: 60
 ```
 
-The `govee_ring.set_segments` action colours individual ring zones. The ring has 19 zones, numbered 0 to 18, and neighbouring zones blend into each other.
+The `govee_ring.set_segments` action colours individual ring zones. The H60A4 ring has 19 zones, numbered 0 to 18, and the H60A6 has 11, numbered 0 to 10. Neighbouring zones blend into each other.
 
 ```yaml
 # Red to blue gradient across the whole ring
@@ -117,7 +118,7 @@ data:
 The H60A4 accepts Govee's DreamView ("razer") streaming mode on the LAN API. When you turn the Ring on, the integration:
 
 1. Sets the lamp to black RGB, which switches the white panel LEDs off, and then powers it on. The other order makes the panel flash.
-2. Enables streaming and sends a 20-zone frame. Zones 0 to 18 are the ring. Zone 19 drives the panel, so it is always sent black.
+2. Enables streaming and sends a frame covering every zone (20 on the H60A4, 12 on the H60A6). The last zone drives the panel — the front face on the H60A6 — so it is always sent black; the rest are the ring.
 3. Sends the frame again every 25 seconds. The lamp leaves streaming mode about 60 seconds after the last frame.
 
 When you turn the Main light on after a ring session, the integration stops streaming and restores the last white colour temperature. The lamp never reports whether it is streaming, so the Ring entity uses assumed state.
