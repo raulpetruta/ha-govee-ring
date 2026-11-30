@@ -13,7 +13,4 @@ CONF_MODEL = "model"
 MODEL_ZONES = {"H60A4": 20, "H60A6": 12}
 DEFAULT_MODEL = "H60A4"
 
-# kept for backwards compatibility (H60A4 values)
-ZONES = MODEL_ZONES[DEFAULT_MODEL]
-RING_ZONES = ZONES - 1
 SERVICE_SET_SEGMENTS = "set_segments"

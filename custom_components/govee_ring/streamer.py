@@ -1,8 +1,8 @@
 """Keeps the colour of every ring zone and streams it to the light as DreamView frames.
 
-The last zone (19 on the H60A4, 11 on the H60A6) drives the centre panel, so it is always sent black and only the
-ring lights up. The light drops out of streaming ~60 s after the last frame, so a
-keepalive re-sends the current frame every 25 s.
+The last zone (19 on the H60A4, 11 on the H60A6) drives the centre panel, so it is
+always sent black and only the ring lights up. The light drops out of streaming
+~60 s after the last frame, so a keepalive re-sends the current frame every 25 s.
 """
 
 from __future__ import annotations

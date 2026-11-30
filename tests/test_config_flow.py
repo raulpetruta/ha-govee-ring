@@ -5,7 +5,7 @@ from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.govee_ring.const import CONF_MAIN_ENTITY, DOMAIN
+from custom_components.govee_ring.const import CONF_MAIN_ENTITY, CONF_MODEL, DOMAIN
 
 from .conftest import HOST
 
@@ -21,8 +21,17 @@ async def test_user_flow(hass: HomeAssistant, sent) -> None:
         result["flow_id"], {CONF_HOST: HOST, CONF_NAME: "Bedroom"}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {CONF_HOST: HOST, CONF_NAME: "Bedroom"}
+    assert result["data"] == {CONF_HOST: HOST, CONF_NAME: "Bedroom", CONF_MODEL: "H60A4"}
     assert result["result"].unique_id == HOST
+
+
+async def test_user_flow_model_choice(hass: HomeAssistant, sent) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: HOST, CONF_NAME: "Bedroom", CONF_MODEL: "H60A6"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {CONF_HOST: HOST, CONF_NAME: "Bedroom", CONF_MODEL: "H60A6"}
 
 
 async def test_duplicate_aborts(hass: HomeAssistant, entry, sent) -> None:
