@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - H60A6 (Ceiling Light Pro 15") support. Pick the model when adding a light; existing entries default to H60A4. Thanks @4Edi.
 

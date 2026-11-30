@@ -1,5 +1,5 @@
 {
-  "name": "Govee Ring (H60A4)",
+  "name": "Govee Ring (H60A4, H60A6)",
   "homeassistant": "2026.3.0",
   "zip_release": true,
   "filename": "govee_ring.zip",
